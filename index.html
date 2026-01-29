@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watcham Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 20px;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.3s ease-in;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Auth Screen */
+        .auth-container {
+            background: linear-gradient(135deg, #2c1645 0%, #3d1e5c 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .auth-container h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(217, 30, 99, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .toggle-link a {
+            color: #ff1493;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Home Screen */
+        .home-container {
+            background: linear-gradient(135deg, #f0f0f0 0%, #ffffff 100%);
+            padding: 0 !important;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid white;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            font-size: 12px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 28px;
+        }
+
+        .menu-item p {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Ads Screen */
+        .ads-container {
+            background: linear-gradient(135deg, #2c1645 0%, #3d1e5c 100%);
+            color: white;
+            padding: 20px !important;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .ads-counter {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .ads-counter h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .balance-info {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .balance-info h3 {
+            font-size: 24px;
+            color: #00d4ff;
+        }
+
+        .btn-next {
+            width: 100%;
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(217, 30, 99, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Profile Screen */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid #d91e63;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .profile-username {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .profile-username-tag {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .profile-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            border-left: 4px solid #d91e63;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .stat-content h4 {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .stat-content p {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Withdraw Screen */
+        .withdraw-container {
+            background: linear-gradient(135deg, #2c1645 0%, #3d1e5c 100%);
+            color: white;
+            padding: 20px !important;
+        }
+
+        .withdraw-balance-box {
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .withdraw-balance-box h3 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .withdraw-form {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .withdraw-form h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .form-group-withdraw {
+            margin-bottom: 20px;
+        }
+
+        .form-group-withdraw label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group-withdraw input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group-withdraw input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .payment-btn {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            color: white;
+            padding: 15px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .payment-btn:hover,
+        .payment-btn.active {
+            border-color: #d91e63;
+            background: rgba(217, 30, 99, 0.2);
+        }
+
+        .payment-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* Transaction History */
+        .transaction-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .transaction-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            opacity: 0.6;
+            margin-bottom: 8px;
+        }
+
+        .transaction-amount {
+            text-align: right;
+            font-size: 16px;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        /* Top Users */
+        .leaderboard-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .rank-badge {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #b91d73 0%, #d91e63 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .user-info-item {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .user-tag {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .user-earnings {
+            text-align: right;
+            font-weight: bold;
+            color: #d91e63;
+            font-size: 16px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 8px 15px;
+            background: #d91e63;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .ad-loading {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #51cf66;
+            color: #51cf66;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Giga Pub Ad Script -->
+    <script src="https://ad.gigapub.tech/script?id=5345"></script>
+
+    <div class="container">
+        <!-- Auth Screen -->
+        <div id="authScreen" class="screen active">
+            <div class="auth-container">
+                <h1>🎬 Watcham Bot</h1>
+                
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <h2 style="text-align: center; margin-bottom: 20px; font-size: 18px;">Login</h2>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn btn-primary" onclick="app.login()">Login</button>
+                    <div class="toggle-link">
+                        No account? <a onclick="app.showSignup()">Sign Up</a>
+                    </div>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signupForm" style="display: none;">
+                    <h2 style="text-align: center; margin-bottom: 20px; font-size: 18px;">Sign Up</h2>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="signupUsername" placeholder="Choose username">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn btn-primary" onclick="app.signup()">Sign Up</button>
+                    <div class="toggle-link">
+                        Have account? <a onclick="app.showLogin()">Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen home-container">
+            <div class="header">
+                <span>←</span>
+                <h1>Watcham Bot</h1>
+                <span>⋮</span>
+            </div>
+
+            <div class="profile-card">
+                <div class="avatar">👤</div>
+                <div class="user-info">
+                    <h3 id="userName">User</h3>
+                    <p id="userTag">@user</p>
+                    <p>Balance: 💰 <span id="homeBalance">0</span></p>
+                </div>
+            </div>
+
+            <div class="menu-grid">
+                <button class="menu-item" onclick="app.goToAds()">
+                    <div class="icon">📺</div>
+                    <p>Watch Ads</p>
+                </button>
+                <button class="menu-item" onclick="app.goToTasks()">
+                    <div class="icon">📢</div>
+                    <p>Tasks</p>
+                </button>
+                <button class="menu-item" onclick="app.goToProfile()">
+                    <div class="icon">👥</div>
+                    <p>Profile</p>
+                </button>
+                <button class="menu-item" onclick="app.goToTop()">
+                    <div class="icon">🏆</div>
+                    <p>Top Users</p>
+                </button>
+                <button class="menu-item" onclick="app.goToWithdraw()">
+                    <div class="icon">💸</div>
+                    <p>Withdraw</p>
+                </button>
+                <button class="menu-item" onclick="app.goToDev()">
+                    <div class="icon">⚙️</div>
+                    <p>Developer</p>
+                </button>
+                <button class="menu-item" onclick="app.goToNotice()">
+                    <div class="icon">📩</div>
+                    <p>Notice</p>
+                </button>
+                <button class="menu-item" onclick="app.goToHistory()">
+                    <div class="icon">⏰</div>
+                    <p>History</p>
+                </button>
+                <button class="menu-item" onclick="app.logout()">
+                    <div class="icon">🚪</div>
+                    <p>Logout</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Ads Screen -->
+        <div id="adsScreen" class="screen ads-container">
+            <button class="back-btn" onclick="app.goHome()">←</button>
+            <div class="balance-info">
+                <h3 id="adsBalance">Balance: 0 HMSTR</h3>
+            </div>
+
+            <div id="adStatusMessage"></div>
+
+            <div class="ads-counter">
+                <h2 id="adsWatched">0 / 51</h2>
+                <p>Ads Watched Today</p>
+                <p style="margin-top: 10px;" id="adStatusText">Loading ad...</p>
+            </div>
+
+            <button class="btn-next" id="btnNext" onclick="app.watchAd()" disabled>
+                NEXT
+            </button>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profileScreen" class="screen">
+            <button class="back-link" onclick="app.goHome()">← Back</button>
+            <div class="profile-header">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-username" id="profileName">User</div>
+                <div class="profile-username-tag" id="profileTag2">@user</div>
+            </div>
+            <div class="profile-stats" id="profileStats"></div>
+        </div>
+
+        <!-- Withdraw Screen -->
+        <div id="withdrawScreen" class="screen withdraw-container">
+            <button class="back-btn" onclick="app.goHome()">←</button>
+            <h2 style="text-align: center; margin: 20px 0;">Withdraw Funds</h2>
+            
+            <div class="withdraw-balance-box">
+                <p style="font-size: 12px;">Current Balance</p>
+                <h3 id="withdrawBalance">0 HMSTR</h3>
+            </div>
+
+            <div class="withdraw-form">
+                <div class="form-group-withdraw">
+                    <label id="minWithdrawLabel">Amount (Min: 199 HMSTR)</label>
+                    <input type="number" id="withdrawAmount" placeholder="Enter amount">
+                </div>
+
+                <div class="form-group-withdraw">
+                    <label>Wallet Address</label>
+                    <input type="text" id="withdrawAddress" placeholder="Enter address">
+                </div>
+
+                <div class="form-group-withdraw">
+                    <label>Payment Method</label>
+                    <div class="payment-methods">
+                        <button class="payment-btn" onclick="app.selectPayment(this, 'trust')">
+                            <div class="payment-icon" style="font-size: 32px;">🛡️</div>
+                            <div>Trust Wallet</div>
+                        </button>
+                        <button class="payment-btn" onclick="app.selectPayment(this, 'binance')">
+                            <div class="payment-icon" style="font-size: 32px;">🔶</div>
+                            <div>Binance</div>
+                        </button>
+                        <button class="payment-btn" onclick="app.selectPayment(this, 'bkash')">
+                            <div class="payment-icon" style="font-size: 32px;">📱</div>
+                            <div>bKash</div>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-submit" onclick="app.submitWithdraw()">Submit</button>
+            </div>
+        </div>
+
+        <!-- History Screen -->
+        <div id="historyScreen" class="screen ads-container">
+            <button class="back-btn" onclick="app.goHome()">←</button>
+            <h2 style="text-align: center;">Transaction History</h2>
+            <div id="historyList" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Top Users Screen -->
+        <div id="topScreen" class="screen">
+            <button class="back-link" onclick="app.goHome()">← Back</button>
+            <h2 style="text-align: center; margin-bottom: 20px;">🏆 Top Users</h2>
+            <div id="topList"></div>
+        </div>
+
+        <!-- Other Screens -->
+        <div id="taskScreen" class="screen">
+            <button class="back-link" onclick="app.goHome()">← Back</button>
+            <h2>Tasks</h2>
+            <p>Coming soon...</p>
+        </div>
+
+        <div id="devScreen" class="screen">
+            <button class="back-link" onclick="app.goHome()">← Back</button>
+            <h2>Developer</h2>
+            <p>Coming soon...</p>
+        </div>
+
+        <div id="noticeScreen" class="screen">
+            <button class="back-link" onclick="app.goHome()">← Back</button>
+            <h2>Notices</h2>
+            <p>Coming soon...</p>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            user: null,
+            userData: null,
+            selectedPayment: null,
+            adLoaded: false,
+            settings: {
+                perAdReward: 0.0001,
+                minWithdraw: 199,
+                dailyAdsLimit: 51
+            },
+
+            init() {
+                // Load settings from localStorage
+                const savedSettings = localStorage.getItem('watcham_settings');
+                if (savedSettings) {
+                    this.settings = JSON.parse(savedSettings);
+                }
+
+                // Check if user is logged in
+                const saved = localStorage.getItem('watcham_user');
+                if (saved) {
+                    this.user = JSON.parse(saved);
+                    this.loadUserData();
+                    this.showHome();
+                }
+            },
+
+            loadUserData() {
+                if (!this.user) return;
+                const data = localStorage.getItem('watcham_' + this.user.email);
+                if (data) {
+                    this.userData = JSON.parse(data);
+                } else {
+                    this.userData = {
+                        username: this.user.username,
+                        email: this.user.email,
+                        balance: 0,
+                        adsWatched: 0,
+                        totalAds: 51,
+                        transactions: []
+                    };
+                    this.saveUserData();
+                }
+                this.updateUI();
+            },
+
+            saveUserData() {
+                if (!this.user || !this.userData) return;
+                localStorage.setItem('watcham_' + this.user.email, JSON.stringify(this.userData));
+            },
+
+            updateUI() {
+                if (!this.userData) return;
+                document.getElementById('userName').textContent = this.userData.username;
+                document.getElementById('userTag').textContent = '@' + this.userData.username;
+                document.getElementById('homeBalance').textContent = (this.userData.balance || 0).toFixed(4);
+                document.getElementById('adsBalance').textContent = 'Balance: ' + (this.userData.balance || 0).toFixed(4) + ' HMSTR';
+                
+                // Update ads watched with daily limit from settings
+                const dailyLimit = this.settings.dailyAdsLimit || 51;
+                document.getElementById('adsWatched').textContent = (this.userData.adsWatched || 0) + ' / ' + dailyLimit;
+                
+                document.getElementById('profileName').textContent = this.userData.username;
+                document.getElementById('profileTag2').textContent = '@' + this.userData.username;
+                document.getElementById('withdrawBalance').textContent = (this.userData.balance || 0).toFixed(4) + ' HMSTR';
+
+                // Update minimum withdraw label
+                const minWithdraw = this.settings.minWithdraw || 199;
+                document.getElementById('minWithdrawLabel').textContent = `Amount (Min: ${minWithdraw} HMSTR)`;
+
+                // Profile stats
+                let statsHtml = `
+                    <div class="stat-item">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <h4>Current Balance</h4>
+                            <p>${(this.userData.balance || 0).toFixed(4)} HMSTR</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">📺</div>
+                        <div class="stat-content">
+                            <h4>Ads Watched</h4>
+                            <p>${this.userData.adsWatched || 0} / ${dailyLimit}</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <h4>Status</h4>
+                            <p>Active</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('profileStats').innerHTML = statsHtml;
+            },
+
+            signup() {
+                const username = document.getElementById('signupUsername').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const password = document.getElementById('signupPassword').value.trim();
+
+                if (!username || !email || !password) {
+                    this.notify('Fill all fields');
+                    return;
+                }
+
+                if (localStorage.getItem('watcham_' + email)) {
+                    this.notify('Email already registered');
+                    return;
+                }
+
+                this.user = { username, email, password };
+                localStorage.setItem('watcham_user', JSON.stringify(this.user));
+                
+                this.userData = {
+                    username: username,
+                    email: email,
+                    balance: 0,
+                    adsWatched: 0,
+                    totalAds: 51,
+                    transactions: []
+                };
+                this.saveUserData();
+
+                this.notify('Account created!');
+                this.showHome();
+            },
+
+            login() {
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value.trim();
+
+                if (!email || !password) {
+                    this.notify('Fill all fields');
+                    return;
+                }
+
+                const data = localStorage.getItem('watcham_' + email);
+                if (!data) {
+                    this.notify('Email not found');
+                    return;
+                }
+
+                const userData = JSON.parse(data);
+                localStorage.setItem('watcham_pwd_' + email, password);
+
+                this.user = { username: userData.username, email, password };
+                localStorage.setItem('watcham_user', JSON.stringify(this.user));
+                this.userData = userData;
+
+                this.notify('Login successful!');
+                this.showHome();
+            },
+
+            logout() {
+                localStorage.removeItem('watcham_user');
+                this.user = null;
+                this.userData = null;
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                this.showScreen('authScreen');
+                this.notify('Logged out');
+            },
+
+            loadAdScreen() {
+                // Check if user has reached daily limit
+                const dailyLimit = this.settings.dailyAdsLimit || 51;
+                if ((this.userData.adsWatched || 0) >= dailyLimit) {
+                    document.getElementById('btnNext').disabled = true;
+                    document.getElementById('adStatusText').textContent = `Daily limit reached (${dailyLimit}/day)`;
+                    document.getElementById('adStatusMessage').innerHTML = '<div class="error-message">⚠ You have reached today\'s ad limit!</div>';
+                    return;
+                }
+
+                this.adLoaded = false;
+                document.getElementById('btnNext').disabled = true;
+                document.getElementById('adStatusText').textContent = 'Loading ad...';
+                document.getElementById('adStatusMessage').innerHTML = '';
+
+                // Check if showGiga is available
+                if (typeof window.showGiga !== 'function') {
+                    this.showAdError('Ad network not available. Try again later.');
+                    return;
+                }
+
+                // Try to load and show ad
+                window.showGiga()
+                    .then(() => {
+                        // Ad shown successfully
+                        this.adLoaded = true;
+                        document.getElementById('btnNext').disabled = false;
+                        document.getElementById('adStatusText').textContent = 'Ready to watch an ad? Press NEXT.';
+                        document.getElementById('adStatusMessage').innerHTML = '<div class="success-message">✓ Ad loaded successfully!</div>';
+                        this.notify('Ad loaded! Click NEXT to earn rewards.');
+                    })
+                    .catch(e => {
+                        // Ad failed to load
+                        this.showAdError('Ad not available right now. Try again later.');
+                        console.error('Ad error:', e);
+                    });
+            },
+
+            showAdError(message) {
+                this.adLoaded = false;
+                document.getElementById('btnNext').disabled = true;
+                document.getElementById('adStatusText').textContent = 'Ad not available';
+                document.getElementById('adStatusMessage').innerHTML = `<div class="error-message">⚠ ${message}</div>`;
+            },
+
+            watchAd() {
+                if (!this.adLoaded) {
+                    this.notify('Ad not loaded. Try again.');
+                    return;
+                }
+
+                // Check if user has reached daily limit
+                const dailyLimit = this.settings.dailyAdsLimit || 51;
+                if ((this.userData.adsWatched || 0) >= dailyLimit) {
+                    this.notify(`You have reached today's ad limit of ${dailyLimit}`);
+                    document.getElementById('btnNext').disabled = true;
+                    document.getElementById('adStatusText').textContent = `Daily limit reached (${dailyLimit}/day)`;
+                    return;
+                }
+
+                if (!this.user || !this.userData) return;
+                
+                // Disable button while ad is playing
+                document.getElementById('btnNext').disabled = true;
+                document.getElementById('adStatusText').textContent = 'Ad is playing...';
+
+                // Show ad
+                window.showGiga()
+                    .then(() => {
+                        // Ad completed successfully
+                        // Wait 2 seconds after ad closes, then add reward
+                        setTimeout(() => {
+                            const reward = this.settings.perAdReward || 0.0001;
+                            this.userData.balance += reward;
+                            this.userData.adsWatched += 1;
+                            
+                            this.userData.transactions.push({
+                                type: 'ad',
+                                amount: reward,
+                                date: new Date().toISOString()
+                            });
+
+                            this.saveUserData();
+                            this.updateUI();
+                            this.notify(`+ ${reward.toFixed(4)} HMSTR earned!`);
+
+                            // Check if limit reached
+                            if ((this.userData.adsWatched || 0) >= dailyLimit) {
+                                document.getElementById('btnNext').disabled = true;
+                                document.getElementById('adStatusText').textContent = `Daily limit reached (${dailyLimit}/day)`;
+                            } else {
+                                // Reset ad screen
+                                this.loadAdScreen();
+                            }
+                        }, 2000); // 2 seconds delay
+                    })
+                    .catch(e => {
+                        // Ad failed
+                        this.notify('Ad error. Try again.');
+                        console.error('Ad error:', e);
+                        this.loadAdScreen();
+                    });
+            },
+
+            selectPayment(el, method) {
+                document.querySelectorAll('.payment-btn').forEach(btn => btn.classList.remove('active'));
+                el.classList.add('active');
+                this.selectedPayment = method;
+            },
+
+            submitWithdraw() {
+                const amount = parseFloat(document.getElementById('withdrawAmount').value);
+                const address = document.getElementById('withdrawAddress').value.trim();
+                const minWithdraw = this.settings.minWithdraw || 199;
+
+                if (!amount || amount < minWithdraw) {
+                    this.notify(`Minimum: ${minWithdraw} HMSTR`);
+                    return;
+                }
+
+                if (!address) {
+                    this.notify('Enter address');
+                    return;
+                }
+
+                if (!this.selectedPayment) {
+                    this.notify('Select payment method');
+                    return;
+                }
+
+                if (amount > (this.userData.balance || 0)) {
+                    this.notify('Insufficient balance');
+                    return;
+                }
+
+                this.userData.balance -= amount;
+                this.userData.transactions.push({
+                    type: 'withdraw',
+                    amount: amount,
+                    method: this.selectedPayment,
+                    address: address,
+                    date: new Date().toISOString(),
+                    status: 'pending'
+                });
+
+                this.saveUserData();
+                this.updateUI();
+                this.notify('Withdrawal submitted!');
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('withdrawAddress').value = '';
+                this.goHome();
+            },
+
+            showScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            },
+
+            showHome() {
+                this.showScreen('homeScreen');
+                this.loadUserData();
+            },
+
+            goHome() {
+                this.showHome();
+            },
+
+            goToAds() {
+                this.showScreen('adsScreen');
+                this.loadAdScreen();
+            },
+
+            goToProfile() {
+                this.showScreen('profileScreen');
+            },
+
+            goToWithdraw() {
+                this.showScreen('withdrawScreen');
+            },
+
+            goToHistory() {
+                this.showScreen('historyScreen');
+                this.loadHistory();
+            },
+
+            goToTop() {
+                this.showScreen('topScreen');
+                this.loadTop();
+            },
+
+            goToTasks() {
+                this.showScreen('taskScreen');
+            },
+
+            goToDev() {
+                this.showScreen('devScreen');
+            },
+
+            goToNotice() {
+                this.showScreen('noticeScreen');
+            },
+
+            showLogin() {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('signupForm').style.display = 'none';
+            },
+
+            showSignup() {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('signupForm').style.display = 'block';
+            },
+
+            loadHistory() {
+                if (!this.userData || !this.userData.transactions) {
+                    document.getElementById('historyList').innerHTML = '<p style="color: rgba(255,255,255,0.6); text-align: center;">No transactions</p>';
+                    return;
+                }
+
+                let html = '';
+                this.userData.transactions.slice().reverse().forEach(t => {
+                    const date = new Date(t.date).toLocaleString();
+                    html += `
+                        <div class="transaction-item">
+                            <div class="transaction-name">${t.type === 'ad' ? 'Watch Ad' : 'Withdraw'}</div>
+                            <div class="transaction-date">${date}</div>
+                            <div class="transaction-amount">+${t.amount.toFixed(4)} HMSTR</div>
+                        </div>
+                    `;
+                });
+                document.getElementById('historyList').innerHTML = html;
+            },
+
+            loadTop() {
+                let allUsers = [];
+                for (let key in localStorage) {
+                    if (key.startsWith('watcham_') && !key.includes('pwd') && !key.includes('user') && !key.includes('settings')) {
+                        const user = JSON.parse(localStorage.getItem(key));
+                        allUsers.push(user);
+                    }
+                }
+
+                allUsers.sort((a, b) => (b.balance || 0) - (a.balance || 0));
+                allUsers = allUsers.slice(0, 10);
+
+                let html = '';
+                let rank = 1;
+                allUsers.forEach(user => {
+                    html += `
+                        <div class="leaderboard-item">
+                            <div class="rank-badge">${rank}</div>
+                            <div class="user-info-item">
+                                <div class="user-name">${user.username}</div>
+                                <div class="user-tag">@${user.username}</div>
+                            </div>
+                            <div class="user-earnings">${(user.balance || 0).toFixed(4)}</div>
+                        </div>
+                    `;
+                    rank++;
+                });
+
+                document.getElementById('topList').innerHTML = html || '<p>No users yet</p>';
+            },
+
+            notify(message) {
+                const notif = document.createElement('div');
+                notif.className = 'notification';
+                notif.textContent = message;
+                document.body.appendChild(notif);
+                setTimeout(() => notif.remove(), 3000);
+            }
+        };
+
+        // Initialize app
+        app.init();
+    </script>
+</body>
+</html>
